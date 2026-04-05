@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0f1e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SalesTracker" />
+  <title>Sales Tracker Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500;700&family=DM+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CLOCK / HIDDEN MODE OVERLAY
+═══════════════════════════════════════════════════════════ -->
+<div class="clock-screen" id="clockScreen">
+  <div class="clock-time" id="clockTime">00:00:00</div>
+  <div class="clock-date" id="clockDate"></div>
+  <div class="clock-tap-hint">Tap to exit</div>
+  <div class="clock-secret-area" id="clockSecretArea"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TOPBAR
+═══════════════════════════════════════════════════════════ -->
+<div class="status-bar"></div>
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Sales Tracker <span style="color:var(--accent2)">Pro</span></div>
+    <div class="topbar-sub" id="todayStr"></div>
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="clockBtn" title="Clock mode" onclick="startClock()">🕐</button>
+    <button class="icon-btn" onclick="openSummaryModal()" title="Copy summary">📋</button>
+    <button class="store-badge" id="storeBadge">BOO</button>
+    <button class="icon-btn" hidden id="installBtn" title="Install app">📲</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TOAST
+═══════════════════════════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREENS
+═══════════════════════════════════════════════════════════ -->
+
+<!-- ── DASHBOARD ─────────────────────────────────────────── -->
+<div class="screen active" id="screen-dashboard">
+  <div class="dashboard">
+    <div class="dash-wrap">
+
+      <!-- Header -->
+      <div class="dash-header">
+        <div class="dash-meta">
+          <div class="dash-store-pill">
+            <div class="dash-store-dot" id="dashStore">B</div>
+            <div style="font-size:12px;font-weight:800;" id="dashStoreSub">Today overview</div>
+          </div>
+          <div>
+            <div class="dash-date" id="dashDate"></div>
+            <div class="week-tag" id="weekTag">Week —</div>
+          </div>
+        </div>
+        <div class="dash-title">DAILY<br>SUMMARY</div>
+        <div class="dash-sub">BOOTS PHARMACY · KPI DASHBOARD</div>
+      </div>
+
+      <!-- Ramadan strip -->
+      <div class="ramadan-strip hidden" id="dashRamadan">
+        <span style="font-size:22px;">🌙</span>
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#fcd34d;" id="dashRamadanDay"></div>
+          <div style="font-size:11px;color:#fde68a;" id="dashRamadanTime"></div>
+        </div>
+      </div>
+
+      <!-- Sales progress -->
+      <div class="progress-card">
+        <div class="row">
+          <div>
+            <div class="progress-label">Total Sales Today</div>
+            <div class="progress-value" id="dashSales">—</div>
+          </div>
+          <div class="t-right">
+            <div class="progress-label">Achievement</div>
+            <div class="progress-pct" id="dashPct">—%</div>
+          </div>
+        </div>
+        <div class="track"><div class="fill" id="dashFill"></div></div>
+        <div class="row" style="margin-top:8px;">
+          <div class="small" id="dashTarget">Target: —</div>
+          <div class="small" id="dashTargetGap"></div>
+        </div>
+      </div>
+
+      <!-- KPI grid -->
+      <div class="dashboard-grid" style="margin-top:14px;">
+        <div class="dash-card teal">
+          <div class="dc-label">Aura Link %</div>
+          <div class="dc-value sm" id="dashAura">—</div>
+          <div class="delta neutral" id="dashAuraDelta">No data</div>
+          <div class="bg-glyph">A</div>
+        </div>
+        <div class="dash-card red">
+          <div class="dc-label">No7 %</div>
+          <div class="dc-value sm" id="dashNo7Pct">—</div>
+          <div class="delta neutral" id="dashNo7PctDelta">No data</div>
+          <div class="bg-glyph">N7</div>
+        </div>
+        <div class="dash-card gold">
+          <div class="dc-label">ATV</div>
+          <div class="dc-value sm" id="dashAtv">—</div>
+          <div class="delta neutral" id="dashAtvDelta">No data</div>
+          <div class="bg-glyph">₳</div>
+        </div>
+        <div class="dash-card blue">
+          <div class="dc-label">No7 Sales</div>
+          <div class="dc-value sm" id="dashNo7Sales">—</div>
+          <div class="delta neutral" id="dashNo7SalesDelta">No data</div>
+          <div class="bg-glyph">£</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid-3">
+        <div class="dash-card purple">
+          <div class="dc-label">Transactions</div>
+          <div class="dc-value sm" id="dashTrn">—</div>
+          <div class="delta neutral" id="dashTrnDelta">No data</div>
+        </div>
+        <div class="dash-card green" style="grid-column:span 2;">
+          <div class="dc-label">Today at a glance</div>
+          <div style="font-size:12px;color:#8b5cf6;margin-top:6px;">Log your slots to see live calculations here.</div>
+        </div>
+      </div>
+
+      <!-- Streak + Badges -->
+      <div id="streakBannerWrap"></div>
+      <div class="badge-row" id="badgeRow"></div>
+
+      <!-- Quick actions -->
+      <div class="action-row">
+        <button class="action-btn" onclick="showScreen('today')">📝 Today</button>
+        <button class="action-btn" onclick="showScreen('weekly')">📊 Weekly</button>
+        <button class="action-btn" onclick="showScreen('staff')">👥 Shifts</button>
+        <button class="action-btn" onclick="showScreen('tracker')">🕵️ Tracker</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── TODAY (SLOT ENTRY) ─────────────────────────────────── -->
+<div class="screen" id="screen-today">
+
+  <!-- Ramadan strip -->
+  <div class="ramadan-strip hidden" id="todayRamadan" style="margin:12px 18px 0;">
+    <span style="font-size:22px;">🌙</span>
+    <div>
+      <div style="font-size:12px;font-weight:800;color:#fcd34d;" id="todayRamadanDay"></div>
+      <div style="font-size:11px;color:#fde68a;" id="todayRamadanTime"></div>
+    </div>
+  </div>
+
+  <!-- Date chips -->
+  <div class="section-label">Select Day</div>
+  <div class="date-scroll" id="dateChips"></div>
+
+  <!-- Target progress -->
+  <div class="target-bar">
+    <div class="target-head">
+      <div>
+        <div class="target-title" id="targetSub">Day Progress</div>
+        <div style="font-size:22px;font-weight:800;font-family:'DM Mono',monospace;margin-top:2px;" id="targetActual">—</div>
+        <div class="small" id="targetGoal">Target: —</div>
+      </div>
+      <div class="target-pct" id="targetPct">—%</div>
+    </div>
+    <div class="target-track"><div class="target-fill" id="targetFill"></div></div>
+  </div>
+
+  <!-- Slot summary -->
+  <div class="section-label" style="padding-top:16px;">Slot Breakdown</div>
+  <div class="slot-summary" id="slotSummary"></div>
+
+  <!-- Slot tabs -->
+  <div class="section-label" style="padding-top:16px;">Enter Slot Data</div>
+  <div class="slot-tabs" id="slotTabs"></div>
+
+  <!-- Input grid -->
+  <div class="input-grid" id="slotInputs"></div>
+
+  <!-- Buttons -->
+  <div class="btn-row">
+    <button class="btn primary" style="flex:2;" onclick="saveSlot()">💾 Save Slot</button>
+    <button class="btn danger"  style="flex:1;" onclick="clearSelectedDate()">🗑 Clear Day</button>
+  </div>
+  <div style="height:8px;"></div>
+  <button class="btn full" onclick="copyDailySummary()">📋 Copy Daily Summary</button>
+  <div style="height:24px;"></div>
+</div>
+
+<!-- ── WEEKLY ─────────────────────────────────────────────── -->
+<div class="screen" id="screen-weekly">
+  <div class="section-label">This Week</div>
+  <div class="grid-2 stack" style="padding-bottom:0;">
+    <div class="card soft center">
+      <div class="small" style="font-weight:800;letter-spacing:1px;text-transform:uppercase;">Week Sales</div>
+      <div style="font-size:26px;font-weight:800;font-family:'DM Mono',monospace;margin-top:6px;" id="wkSales">—</div>
+      <div class="small" id="wkSalesPct">—</div>
+    </div>
+    <div class="card soft center">
+      <div class="small" style="font-weight:800;letter-spacing:1px;text-transform:uppercase;">No7 Sales</div>
+      <div style="font-size:26px;font-weight:800;font-family:'DM Mono',monospace;margin-top:6px;" id="wkNo7">—</div>
+      <div class="small" id="wkNo7Pct">—</div>
+    </div>
+    <div class="card soft center">
+      <div class="small" style="font-weight:800;letter-spacing:1px;text-transform:uppercase;">Week ATV</div>
+      <div style="font-size:26px;font-weight:800;font-family:'DM Mono',monospace;margin-top:6px;" id="wkAtv">—</div>
+    </div>
+    <div class="card soft center">
+      <div class="small" style="font-weight:800;letter-spacing:1px;text-transform:uppercase;">Transactions</div>
+      <div style="font-size:26px;font-weight:800;font-family:'DM Mono',monospace;margin-top:6px;" id="wkTrn">—</div>
+    </div>
+    <div class="card soft center" style="grid-column:1/-1;">
+      <div class="small" style="font-weight:800;letter-spacing:1px;text-transform:uppercase;">Avg Aura Score</div>
+      <div style="font-size:26px;font-weight:800;font-family:'DM Mono',monospace;margin-top:6px;" id="wkAura">—</div>
+    </div>
+  </div>
+
+  <div class="section-label" style="padding-top:20px;">Daily Breakdown</div>
+  <div class="table-wrap" id="weeklyTable"></div>
+
+  <div class="btn-row">
+    <button class="btn" style="flex:1;" onclick="exportCSV()">📤 Export CSV</button>
+    <button class="btn" style="flex:1;" onclick="exportJSON()">💾 Backup JSON</button>
+  </div>
+  <div style="height:24px;"></div>
+</div>
+
+<!-- ── KPI ────────────────────────────────────────────────── -->
+<div class="screen" id="screen-kpi">
+  <div class="section-label">Today's Full KPIs</div>
+  <div class="stack" id="kpiCards"></div>
+
+  <div class="section-label" style="padding-top:16px;">Enter Extra KPIs</div>
+  <div class="input-grid" id="kpiInputs"></div>
+
+  <div class="btn-row">
+    <button class="btn primary" style="flex:1;" onclick="saveExtraKPIs()">💾 Save KPIs</button>
+  </div>
+  <div style="height:24px;"></div>
+</div>
+
+<!-- ── STAFF / SHIFTS ─────────────────────────────────────── -->
+<div class="screen" id="screen-staff">
+  <div class="section-label" id="shiftDateLabel">Shift Data</div>
+
+  <!-- Shift tabs -->
+  <div class="shift-tabs" style="padding:0 18px;gap:8px;">
+    <button class="shift-tab active" id="shiftTab-morning"   onclick="selectShift('morning')">
+      <span class="ico">☀️</span>Morning
+    </button>
+    <button class="shift-tab"        id="shiftTab-afternoon" onclick="selectShift('afternoon')">
+      <span class="ico">🌆</span>Afternoon
+    </button>
+    <button class="shift-tab"        id="shiftTab-night"     onclick="selectShift('night')">
+      <span class="ico">🌙</span>Night
+    </button>
+  </div>
+
+  <!-- Shift slot summary -->
+  <div class="section-label" style="padding-top:16px;">Shift Slot Summary</div>
+  <div class="shift-summary-grid" id="shiftSummaryGrid"></div>
+
+  <!-- Shift KPI inputs -->
+  <div id="staffInputArea"></div>
+
+  <div class="btn-row">
+    <button class="btn primary" style="flex:1;" onclick="saveShiftKPIs()">💾 Save Shift</button>
+  </div>
+
+  <!-- Weekly leaderboard -->
+  <div class="section-label" style="padding-top:20px;">🏆 Weekly Shift Leaderboard</div>
+  <div style="padding:0 18px 24px;" id="staffLeaderboard"></div>
+</div>
+
+<!-- ── OCR SCREEN ─────────────────────────────────────────── -->
+<div class="screen" id="screen-ocr">
+  <div class="section-label">Smart OCR Scan</div>
+
+  <!-- Drop zone -->
+  <div class="ocr-drop-zone" id="ocrDropZone"
+    onclick="document.getElementById('ocrFileInput').click()"
+    ondragover="event.preventDefault();this.classList.add('drag-over')"
+    ondragleave="this.classList.remove('drag-over')"
+    ondrop="handleOcrDrop(event)">
+    <div class="drop-icon">📷</div>
+    <div class="drop-title">Drop report image here</div>
+    <div class="drop-sub">or tap to choose from camera / gallery</div>
+  </div>
+  <input type="file" id="ocrFileInput" accept="image/*" capture="environment"
+    class="upload" onchange="handleOcrDrop(event)" />
+
+  <!-- Preview -->
+  <div class="ocr-preview-wrap" id="ocrPreviewWrap" style="margin-top:12px;">
+    <img class="ocr-preview hidden" id="ocrPreview" alt="OCR preview" />
+  </div>
+
+  <!-- Progress / status -->
+  <div style="padding:8px 18px;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;" id="ocrStatus">
+    Drop an image or paste text below to extract sales data automatically.
+  </div>
+
+  <!-- Text paste alternative -->
+  <div style="padding:0 18px;margin-bottom:10px;">
+    <div class="section-label" style="padding:0 0 6px;">Or paste report text</div>
+    <textarea id="ocrTextInput"
+      style="width:100%;min-height:90px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;resize:vertical;"
+      placeholder="Sales: 28500&#10;No7: 4200&#10;Transactions: 240&#10;Footfall: 510"></textarea>
+    <button class="btn" style="margin-top:8px;width:100%;" onclick="runTextOcr()">📝 Parse Text</button>
+  </div>
+
+  <!-- Extracted fields -->
+  <div class="section-label">Extracted Data</div>
+  <div class="ocr-result-grid" id="ocrResultGrid"></div>
+
+  <!-- Action buttons -->
+  <div class="btn-row">
+    <button class="btn primary" style="flex:2;" onclick="applyOcrToSlot()">✅ Apply to Current Slot</button>
+    <button class="btn" style="flex:1;" id="ocrRunBtn"
+      onclick="document.getElementById('ocrFileInput').click()">🔄 Re-scan</button>
+  </div>
+
+  <!-- OCR log -->
+  <div class="section-label" style="padding-top:16px;">Parse Log</div>
+  <div class="ocr-log" id="ocrLog"></div>
+  <div style="height:24px;"></div>
+</div>
+
+<!-- ── TRACKER ────────────────────────────────────────────── -->
+<div class="screen" id="screen-tracker">
+  <div class="tracker-wrap">
+
+    <!-- Header -->
+    <div style="padding:14px 18px 0;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:16px;font-weight:800;">🕵️ Private Tracker</div>
+        <div class="small" id="trackerDateLabel">Session</div>
+      </div>
+      <button class="btn danger" style="padding:0 12px;min-height:36px;font-size:11px;" onclick="clearTrackerSession()">Clear Session</button>
+    </div>
+
+    <!-- Session totals -->
+    <div class="tracker-totals">
+      <div>
+        <div class="tt-label">Session Total</div>
+        <div class="tt-count" id="trackerCount">0 items</div>
+      </div>
+      <div class="tt-value" id="trackerTotal">AED 0</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="section-label">Mode</div>
+    <div class="tracker-tabs">
+      <button class="tracker-tab active" id="ttab-products" onclick="showTrackerTab('products')">🛍 Products</button>
+      <button class="tracker-tab"        id="ttab-invoice"  onclick="showTrackerTab('invoice')">📄 Invoice</button>
+      <button class="tracker-tab"        id="ttab-scanner"  onclick="showTrackerTab('scanner')">📷 Scanner</button>
+      <button class="tracker-tab"        id="ttab-log"      onclick="showTrackerTab('log')">📋 Log</button>
+      <button class="tracker-tab"        id="ttab-export"   onclick="showTrackerTab('export')">📤 Export</button>
+    </div>
+
+    <!-- Products tab -->
+    <div id="trackerTab-products">
+      <div class="section-label">Quick Add</div>
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <!-- Invoice tab -->
+    <div id="trackerTab-invoice" class="hidden">
+      <div class="section-label">Manual Entry</div>
+      <div class="invoice-form">
+        <label>Product / Service Name</label>
+        <input id="invName" type="text" placeholder="Enter name" />
+        <div class="grid-2" style="gap:8px;">
+          <div>
+            <label>Price</label>
+            <input id="invPrice" type="number" inputmode="decimal" placeholder="0.00" />
+          </div>
+          <div>
+            <label>Qty</label>
+            <input id="invQty" type="number" inputmode="numeric" placeholder="1" value="1" />
+          </div>
+        </div>
+        <label>Category</label>
+        <select id="invCategory">
+          <option value="product">Product</option>
+          <option value="service">Service</option>
+          <option value="prescription">Prescription</option>
+          <option value="cosmetic">Cosmetic</option>
+          <option value="other">Other</option>
+        </select>
+        <label>Note (optional)</label>
+        <input id="invNote" type="text" placeholder="Any notes..." />
+        <button class="btn primary" style="width:100%;margin-top:6px;" onclick="addInvoiceEntry()">➕ Add Entry</button>
+      </div>
+    </div>
+
+    <!-- Scanner tab -->
+    <div id="trackerTab-scanner" class="hidden">
+      <div class="section-label">Barcode Scanner</div>
+      <div class="scanner-area">
+        <video class="scanner-video" id="scannerVideo" autoplay playsinline muted></video>
+        <div style="display:flex;gap:8px;">
+          <button class="btn primary" style="flex:1;" id="startScanBtn" onclick="startScanner()">▶ Start Camera</button>
+          <button class="btn danger"  style="flex:1;" id="stopScanBtn"  onclick="stopScanner()" disabled>■ Stop</button>
+        </div>
+        <div class="small" id="scanResult" style="text-align:center;"></div>
+        <div class="section-label" style="padding:0 0 6px;">Manual barcode entry</div>
+        <div style="display:flex;gap:8px;">
+          <input id="manualBarcode" type="text" inputmode="numeric"
+            style="flex:1;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);font-family:'DM Mono',monospace;"
+            placeholder="Type barcode..." />
+          <button class="btn" onclick="lookupBarcode(document.getElementById('manualBarcode').value)">→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log tab -->
+    <div id="trackerTab-log" class="hidden">
+      <div class="section-label">Session Log</div>
+      <div class="tracker-entry-list" id="trackerEntryList">
+        <div class="empty"><span class="emoji">🔍</span>Nothing logged this session</div>
+      </div>
+    </div>
+
+    <!-- Export tab -->
+    <div id="trackerTab-export" class="hidden">
+      <div class="section-label">Export & Stats</div>
+      <div id="trackerStats"></div>
+      <div class="section-label" style="padding-top:16px;">Export by Month</div>
+      <div style="padding:0 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input id="exportMonth" type="month"
+          style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);flex:1;" />
+        <button class="btn primary" onclick="exportTrackerCSV()">📤 CSV</button>
+        <button class="btn danger"  onclick="clearTrackerMonth()">🗑 Clear</button>
+      </div>
+    </div>
+
+    <div style="height:24px;"></div>
+  </div>
+</div>
+
+<!-- ── HISTORY ────────────────────────────────────────────── -->
+<div class="screen" id="screen-history">
+  <div class="section-label">History (last 30 days)</div>
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<!-- ── SETTINGS ───────────────────────────────────────────── -->
+<div class="screen" id="screen-settings">
+  <div class="section-label">Store Settings</div>
+  <div class="settings-group">
+    <div class="settings-row">
+      <div><div class="settings-title">Store Name</div><div class="settings-sub">Shown in reports & summaries</div></div>
+      <input class="settings-input" id="setStore" placeholder="BOO_STORE" />
+    </div>
+    <div class="settings-row">
+      <div><div class="settings-title">Currency</div><div class="settings-sub">Used throughout the app</div></div>
+      <select class="settings-select" id="setCurrency">
+        <option value="AED">AED</option>
+        <option value="KWD">KWD</option>
+        <option value="SAR">SAR</option>
+        <option value="QAR">QAR</option>
+        <option value="BHD">BHD</option>
+        <option value="OMR">OMR</option>
+        <option value="GBP">GBP</option>
+        <option value="USD">USD</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-label" style="padding-top:20px;">KPI Targets</div>
+  <div class="settings-group">
+    <div class="settings-row">
+      <div><div class="settings-title">No7 Daily Target</div><div class="settings-sub">In currency</div></div>
+      <input class="settings-input" id="setNo7Daily" type="number" />
+    </div>
+    <div class="settings-row">
+      <div><div class="settings-title">No7 % Target</div><div class="settings-sub">% of total sales</div></div>
+      <input class="settings-input" id="setNo7Pct" type="number" />
+    </div>
+    <div class="settings-row">
+      <div><div class="settings-title">ATV Target</div><div class="settings-sub">Average transaction value</div></div>
+      <input class="settings-input" id="setAtv" type="number" />
+    </div>
+    <div class="settings-row">
+      <div><div class="settings-title">Conversion % Target</div><div class="settings-sub">TRN / Footfall</div></div>
+      <input class="settings-input" id="setConv" type="number" />
+    </div>
+  </div>
+
+  <div class="section-label" style="padding-top:20px;">Daily Sales Targets</div>
+  <div class="settings-group" id="targetInputs"></div>
+
+  <div class="section-label" style="padding-top:20px;">Tracker Products</div>
+  <div class="settings-group">
+    <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:10px;">
+      <div>
+        <div class="settings-title">Product List</div>
+        <div class="settings-sub">One per line — format: Name|Price|Emoji</div>
+      </div>
+      <textarea id="setProducts" rows="8"
+        style="width:100%;background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;resize:vertical;line-height:1.6;"></textarea>
+      <button class="btn primary" onclick="saveProductList()">💾 Save Products</button>
+    </div>
+  </div>
+
+  <div class="section-label" style="padding-top:20px;">Auto Backup</div>
+  <div class="settings-group">
+    <div class="settings-row">
+      <div>
+        <div class="settings-title">Midnight Auto-Backup</div>
+        <div class="settings-sub">Runs automatically every midnight</div>
+      </div>
+      <span style="color:var(--green);font-weight:800;font-size:13px;">✅ Active</span>
+    </div>
+    <div class="settings-row">
+      <div><div class="settings-title">Manual Backup Now</div></div>
+      <button class="btn" style="min-height:36px;padding:0 12px;font-size:12px;" onclick="triggerManualBackupUI()">💾 Backup</button>
+    </div>
+  </div>
+
+  <div class="section-label" style="padding-top:16px;">Backup History</div>
+  <div class="backup-log" id="backupLogList"></div>
+
+  <div class="section-label" style="padding-top:20px;">Data Management</div>
+  <div class="settings-group">
+    <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+      <div class="settings-title">Import / Export</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" style="flex:1;" onclick="exportJSON()">📤 Export JSON</button>
+        <button class="btn" style="flex:1;" onclick="exportCSV()">📊 Export CSV</button>
+        <button class="btn orange" style="flex:1;" onclick="document.getElementById('importFile').click()">📥 Import JSON</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" class="upload" />
+    </div>
+    <div class="settings-row">
+      <div><div class="settings-title" style="color:var(--red);">⚠️ Clear All Data</div><div class="settings-sub">Cannot be undone</div></div>
+      <button class="btn danger" style="min-height:36px;padding:0 12px;font-size:12px;" onclick="clearAllData()">Delete</button>
+    </div>
+  </div>
+  <div style="height:40px;"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     BOTTOM NAV
+═══════════════════════════════════════════════════════════ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-dashboard" onclick="showScreen('dashboard')">
+    <span class="ico">🏠</span><span class="lbl">Home</span>
+  </button>
+  <button class="nav-btn" id="nav-today" onclick="showScreen('today')">
+    <span class="ico">📝</span><span class="lbl">Today</span>
+  </button>
+  <button class="nav-btn" id="nav-weekly" onclick="showScreen('weekly')">
+    <span class="ico">📊</span><span class="lbl">Weekly</span>
+  </button>
+  <button class="nav-btn" id="nav-kpi" onclick="showScreen('kpi')">
+    <span class="ico">📈</span><span class="lbl">KPIs</span>
+  </button>
+  <button class="nav-btn" id="nav-staff" onclick="showScreen('staff')">
+    <span class="ico">👥</span><span class="lbl">Staff</span>
+  </button>
+  <button class="nav-btn" id="nav-ocr" onclick="showScreen('ocr')">
+    <span class="ico">📷</span><span class="lbl">OCR</span>
+  </button>
+  <button class="nav-btn" id="nav-history" onclick="showScreen('history')">
+    <span class="ico">📅</span><span class="lbl">History</span>
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="showScreen('settings')">
+    <span class="ico">⚙️</span><span class="lbl">Settings</span>
+  </button>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SUMMARY MODAL
+═══════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="summaryModal">
+  <div class="modal">
+    <h3>📋 Daily Summary</h3>
+    <p>Copy and paste this into WhatsApp, Teams, or your manager report.</p>
+    <textarea id="summaryText" rows="12"></textarea>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn primary" style="flex:1;" onclick="copySummaryText()">📋 Copy</button>
+      <button class="btn"         style="flex:1;" onclick="closeSummaryModal()">✕ Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+<script>
+  // Manual backup UI helper (defined here to avoid circular dep)
+  function triggerManualBackupUI() {
+    const ok = DB.triggerManualBackup(window.state || {});
+    showToast(ok ? '💾 Backup saved' : 'Backup failed', !ok);
+    renderBackupLog();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "name": "Sales Tracker Pro",
+  "short_name": "SalesTracker",
+  "description": "Boots pharmacy daily KPI tracker with shift management and private transaction log",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d1a",
+  "theme_color": "#0a0f1e",
+  "start_url": "./index.html",
+  "scope": "./",
+  "lang": "en",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Enter Today's Data",
+      "url": "./index.html#today",
+      "description": "Jump to today's data entry"
+    },
+    {
+      "name": "Dashboard",
+      "url": "./index.html#dashboard",
+      "description": "View KPI dashboard"
+    }
+  ]
+}
